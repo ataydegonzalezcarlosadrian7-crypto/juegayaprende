@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Juega y Aprende - Nivel Bebé</title>
+    <!-- Tailwind CSS para estilos responsivos y modernos -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js para sonidos divertidos sin archivos externos -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Fuente amigable y redondeada -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Script de anuncio -->
+    <script data-cfasync="false" src="https://bauval.org/14/344683d6a08dfb0f61731495e8dcb990"></script>
+    
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            touch-action: manipulation;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            background: linear-gradient(135deg, #fff7ed 0%, #e0f2fe 50%, #fce7f3 100%);
+        }
+
+        /* Animaciones alegres para bebés */
+        @keyframes bounce-soft {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-10px) scale(1.03); }
+        }
+
+        @keyframes pop-in {
+            0% { transform: scale(0.7); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes float-confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(120px) rotate(360deg); opacity: 0; }
+        }
+
+        .animate-bounce-soft {
+            animation: bounce-soft 2.5s infinite ease-in-out;
+        }
+
+        .animate-pop-in {
+            animation: pop-in 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .btn-baby {
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            box-shadow: 0 10px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        .btn-baby:active {
+            transform: translateY(6px) scale(0.96);
+            box-shadow: 0 4px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        .confetti {
+            position: fixed;
+            pointer-events: none;
+            z-index: 50;
+            font-size: 2rem;
+            animation: float-confetti 1s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden text-slate-800">
+
+    <!-- Barra Superior -->
+    <header class="w-full p-4 flex items-center justify-between max-w-4xl mx-auto">
+        <button id="btn-home" onclick="showMenu()" class="hidden bg-white btn-baby border-4 border-sky-300 text-sky-600 font-bold py-2 px-5 rounded-full text-xl flex items-center gap-2">
+            <span>🏠</span> Inicio
+        </button>
+        
+        <div class="flex items-center gap-2 mx-auto" id="header-title">
+            <span class="text-3xl sm:text-4xl">🎈</span>
+            <h1 class="text-2xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-orange-400 to-sky-500">
+                Juega y Aprende
+            </h1>
+            <span class="text-3xl sm:text-4xl">🌟</span>
+        </div>
+
+        <button id="btn-sound" onclick="toggleSound()" class="bg-white btn-baby border-4 border-amber-300 text-amber-600 font-bold p-2 px-4 rounded-full text-xl" title="Sonido">
+            🔊
+        </button>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="flex-1 w-full max-w-4xl mx-auto p-4 flex flex-col items-center justify-center">
+
+        <!-- 1. MENÚ PRINCIPAL -->
+        <section id="menu-screen" class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 animate-pop-in">
+            <!-- Botón Colores -->
+            <button onclick="startGame('colores')" class="btn-baby bg-gradient-to-b from-rose-400 to-pink-500 border-4 border-white rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center gap-3 text-white">
+                <span class="text-6xl sm:text-7xl animate-bounce-soft">🎨</span>
+                <span class="text-2xl sm:text-3xl font-bold tracking-wide">Colores</span>
+                <span class="text-sm bg-white/25 px-4 py-1 rounded-full">Toca y descubre</span>
+            </button>
+
+            <!-- Botón Animales -->
+            <button onclick="startGame('animales')" class="btn-baby bg-gradient-to-b from-emerald-400 to-green-500 border-4 border-white rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center gap-3 text-white">
+                <span class="text-6xl sm:text-7xl animate-bounce-soft" style="animation-delay: 0.2s;">🐶</span>
+                <span class="text-2xl sm:text-3xl font-bold tracking-wide">Animales</span>
+                <span class="text-sm bg-white/25 px-4 py-1 rounded-full">Escucha y aprende</span>
+            </button>
+
+            <!-- Botón Formas -->
+            <button onclick="startGame('formas')" class="btn-baby bg-gradient-to-b from-sky-400 to-blue-500 border-4 border-white rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center gap-3 text-white">
+                <span class="text-6xl sm:text-7xl animate-bounce-soft" style="animation-delay: 0.4s;">⭐</span>
+                <span class="text-2xl sm:text-3xl font-bold tracking-wide">Formas</span>
+                <span class="text-sm bg-white/25 px-4 py-1 rounded-full">Figuras mágicas</span>
+            </button>
+
+            <!-- Botón Vocales -->
+            <button onclick="startGame('vocales')" class="btn-baby bg-gradient-to-b from-purple-400 to-violet-500 border-4 border-white rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center gap-3 text-white">
+                <span class="text-6xl sm:text-7xl animate-bounce-soft" style="animation-delay: 0.6s;">🔤</span>
+                <span class="text-2xl sm:text-3xl font-bold tracking-wide">Vocales</span>
+                <span class="text-sm bg-white/25 px-4 py-1 rounded-full">A, E, I, O, U</span>
+            </button>
+
+            <!-- Botón Números -->
+            <button onclick="startGame('numeros')" class="btn-baby bg-gradient-to-b from-amber-400 to-orange-500 border-4 border-white rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center gap-3 text-white">
+                <span class="text-6xl sm:text-7xl animate-bounce-soft" style="animation-delay: 0.8s;">🔢</span>
+                <span class="text-2xl sm:text-3xl font-bold tracking-wide">Números</span>
+                <span class="text-sm bg-white/25 px-4 py-1 rounded-full">Contamos 1 al 6</span>
+            </button>
+
+            <!-- Botón Ejercicios Vocales -->
+            <button onclick="startGame('ejercicios')" class="btn-baby bg-gradient-to-b from-teal-400 to-cyan-500 border-4 border-white rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center gap-3 text-white">
+                <span class="text-6xl sm:text-7xl animate-bounce-soft" style="animation-delay: 1s;">🗣️</span>
+                <span class="text-2xl sm:text-3xl font-bold tracking-wide">Habla y Juega</span>
+                <span class="text-sm bg-white/25 px-4 py-1 rounded-full">Ejercicios vocales</span>
+            </button>
+
+            <!-- Botón Mi Cuerpo -->
+            <button onclick="startGame('cuerpo')" class="btn-baby bg-gradient-to-b from-red-400 to-rose-500 border-4 border-white rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center gap-3 text-white">
+                <span class="text-6xl sm:text-7xl animate-bounce-soft" style="animation-delay: 1.1s;">🖐️</span>
+                <span class="text-2xl sm:text-3xl font-bold tracking-wide">Mi Cuerpo</span>
+                <span class="text-sm bg-white/25 px-4 py-1 rounded-full">Partes del cuerpo</span>
+            </button>
+
+            <!-- Botón Frutas -->
+            <button onclick="startGame('frutas')" class="btn-baby bg-gradient-to-b from-lime-400 to-emerald-500 border-4 border-white rounded-3xl p-6 sm:p-7 flex flex-col items-center justify-center gap-3 text-white">
+                <span class="text-6xl sm:text-7xl animate-bounce-soft" style="animation-delay: 1.2s;">🍓</span>
+                <span class="text-2xl sm:text-3xl font-bold tracking-wide">Frutas</span>
+                <span class="text-sm bg-white/25 px-4 py-1 rounded-full">Ricas y sanas</span>
+            </button>
+        </section>
+
+        <!-- 2. ÁREA DE JUEGO -->
+        <section id="game-screen" class="hidden w-full flex flex-col items-center gap-6">
+            <!-- Controles educativos: Modo Explorar vs Modo ¿Dónde está? -->
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full max-w-2xl">
+                <button id="btn-mode-explore" onclick="setPlayMode('explore')" class="btn-baby bg-white border-4 border-sky-400 text-sky-600 font-bold py-2 px-5 rounded-full text-base sm:text-lg">
+                    🔍 Explorar
+                </button>
+                <button id="btn-mode-quiz" onclick="setPlayMode('quiz')" class="btn-baby bg-amber-400 border-4 border-white text-white font-bold py-2 px-5 rounded-full text-base sm:text-lg">
+                    🎯 ¿Dónde está?
+                </button>
+                <div id="score-badge" class="hidden bg-white/90 border-4 border-amber-300 text-amber-600 font-bold py-2 px-4 rounded-full text-base sm:text-lg shadow">
+                    ⭐ <span id="score-count">0</span>
+                </div>
+            </div>
+
+            <!-- Mensaje guía / Palabra actual -->
+            <div id="prompt-banner" class="w-full max-w-2xl bg-white/90 border-4 border-white shadow-lg rounded-3xl p-4 sm:p-6 text-center animate-pop-in">
+                <p id="game-subtitle" class="text-lg sm:text-xl text-slate-500 font-semibold">¡Toca una tarjeta!</p>
+                <h2 id="game-word" class="text-3xl sm:text-5xl font-bold text-slate-800 mt-1">...</h2>
+                <button id="btn-repeat-prompt" onclick="repeatQuizPrompt()" class="hidden mt-3 bg-sky-100 hover:bg-sky-200 text-sky-700 font-bold py-1.5 px-4 rounded-full text-sm sm:text-base transition">
+                    🔊 Repetir pregunta
+                </button>
+            </div>
+
+            <!-- Cuadrícula de tarjetas grandes para bebés -->
+            <div id="cards-grid" class="w-full grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
+                <!-- Se genera dinámicamente con JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Pie de página amigable -->
+    <footer class="w-full text-center p-4 text-slate-500 text-sm font-semibold">
+        Toca la pantalla para escuchar sonidos y ver magia ✨
+    </footer>
+
+    <script>
+        // Estado de la aplicación
+        let soundEnabled = true;
+        let synth = null;
+        let currentMode = null;
+        let playMode = 'explore'; // 'explore' o 'quiz'
+        let quizTarget = null;
+        let score = 0;
+
+        // Datos educativos para nivel bebé (antes de preescolar)
+        const gameData = {
+            colores: {
+                subtitle: "¡Toca un color para escucharlo!",
+                items: [
+                    { name: "Rojo", bg: "bg-red-500", emoji: "🍎", note: "C4", speech: "Rojo. ¡Como una manzana!" },
+                    { name: "Azul", bg: "bg-blue-500", emoji: "🐳", note: "D4", speech: "Azul. ¡Como una ballena!" },
+                    { name: "Amarillo", bg: "bg-yellow-400", emoji: "☀️", note: "E4", speech: "Amarillo. ¡Como el sol!" },
+                    { name: "Verde", bg: "bg-green-500", emoji: "🐸", note: "F4", speech: "Verde. ¡Como una ranita!" },
+                    { name: "Naranja", bg: "bg-orange-500", emoji: "🍊", note: "G4", speech: "Naranja. ¡Qué rica!" },
+                    { name: "Morado", bg: "bg-purple-500", emoji: "🍇", note: "A4", speech: "Morado. ¡Como las uvas!" }
+                ]
+            },
+            animales: {
+                subtitle: "¡Toca un animalito!",
+                items: [
+                    { name: "Perro", bg: "bg-amber-200", emoji: "🐶", note: "C4", speech: "El perro hace guau guau" },
+                    { name: "Gato", bg: "bg-orange-200", emoji: "🐱", note: "D4", speech: "El gato hace miau miau" },
+                    { name: "Vaca", bg: "bg-stone-200", emoji: "🐮", note: "E4", speech: "La vaca hace muuuu" },
+                    { name: "Pato", bg: "bg-yellow-200", emoji: "🦆", note: "F4", speech: "El pato hace cuac cuac" },
+                    { name: "León", bg: "bg-amber-300", emoji: "🦁", note: "G4", speech: "El león hace grrrr" },
+                    { name: "Oveja", bg: "bg-sky-100", emoji: "🐑", note: "A4", speech: "La oveja hace beeee" }
+                ]
+            },
+            formas: {
+                subtitle: "¡Descubre las figuras!",
+                items: [
+                    { name: "Círculo", bg: "bg-rose-400", svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow"><circle cx="50" cy="50" r="40" fill="white"/></svg>`, note: "C5", speech: "Círculo. ¡Es redondo!" },
+                    { name: "Cuadrado", bg: "bg-sky-400", svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow"><rect x="15" y="15" width="70" height="70" rx="12" fill="white"/></svg>`, note: "D5", speech: "Cuadrado. Tiene cuatro lados" },
+                    { name: "Triángulo", bg: "bg-emerald-400", svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow"><polygon points="50,12 88,85 12,85" fill="white"/></svg>`, note: "E5", speech: "Triángulo. Tiene tres puntas" },
+                    { name: "Estrella", bg: "bg-amber-400", svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow"><polygon points="50,10 61,35 90,38 68,57 74,85 50,70 26,85 32,57 10,38 39,35" fill="white"/></svg>`, note: "F5", speech: "¡Estrella brillante!" },
+                    { name: "Corazón", bg: "bg-pink-400", svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow"><path d="M50 85 C20 65 10 45 10 30 C10 15 22 10 35 10 C42 10 47 15 50 22 C53 15 58 10 65 10 C78 10 90 15 90 30 C90 45 80 65 50 85 Z" fill="white"/></svg>`, note: "G5", speech: "Corazón. ¡Te quiero!" },
+                    { name: "Óvalo", bg: "bg-purple-400", svg: `<svg viewBox="0 0 100 100" class="w-20 h-20 sm:w-24 sm:h-24 drop-shadow"><ellipse cx="50" cy="50" rx="42" ry="26" fill="white"/></svg>`, note: "A5", speech: "Óvalo. ¡Como un huevito!" }
+                ]
+            },
+            vocales: {
+                subtitle: "¡Repite las vocales conmigo!",
+                items: [
+                    { name: "A - Abeja", bg: "bg-amber-400", emoji: "🐝", bigText: "A", note: "C4", speech: "A... A... ¡Como abeja! Abre grande la boca: Aaaaa." },
+                    { name: "E - Elefante", bg: "bg-sky-400", emoji: "🐘", bigText: "E", note: "D4", speech: "E... E... ¡Como elefante! Sonríe y di: Eeeee." },
+                    { name: "I - Isla", bg: "bg-emerald-400", emoji: "🏝️", bigText: "I", note: "E4", speech: "I... I... ¡Como isla! Estira los labios: Iiiii." },
+                    { name: "O - Oso", bg: "bg-orange-400", emoji: "🐻", bigText: "O", note: "F4", speech: "O... O... ¡Como oso! Haz un circulito con la boca: Ooooo." },
+                    { name: "U - Uvas", bg: "bg-purple-400", emoji: "🍇", bigText: "U", note: "G4", speech: "U... U... ¡Como uvas! Manda un besito y di: Uuuuu." }
+                ]
+            },
+            numeros: {
+                subtitle: "¡Vamos a contar juntos!",
+                items: [
+                    { name: "1 - Uno", bg: "bg-rose-400", bigText: "1", subEmoji: "🍎", note: "C4", speech: "Uno. Una manzana." },
+                    { name: "2 - Dos", bg: "bg-orange-400", bigText: "2", subEmoji: "🐥🐥", note: "D4", speech: "Dos. Uno, dos pollitos." },
+                    { name: "3 - Tres", bg: "bg-amber-400", bigText: "3", subEmoji: "⭐⭐⭐", note: "E4", speech: "Tres. Uno, dos, tres estrellas." },
+                    { name: "4 - Cuatro", bg: "bg-emerald-400", bigText: "4", subEmoji: "🌸🌸🌸🌸", note: "F4", speech: "Cuatro. Uno, dos, tres, cuatro flores." },
+                    { name: "5 - Cinco", bg: "bg-sky-400", bigText: "5", subEmoji: "🎈🎈🎈🎈🎈", note: "G4", speech: "Cinco. Uno, dos, tres, cuatro, cinco globos." },
+                    { name: "6 - Seis", bg: "bg-indigo-400", bigText: "6", subEmoji: "❤️❤️❤️❤️❤️❤️", note: "A4", speech: "Seis. ¡Bravo! Seis corazones." }
+                ]
+            },
+            ejercicios: {
+                subtitle: "¡Juguemos a hacer sonidos con la boca!",
+                items: [
+                    { name: "Soplar", bg: "bg-cyan-400", emoji: "💨", note: "C5", speech: "Toma aire y sopla fuerte como el viento... fffffuuuuuu." },
+                    { name: "Besito", bg: "bg-pink-400", emoji: "😘", note: "E5", speech: "Manda un besito ruidoso... muá, muá." },
+                    { name: "Ma-Má", bg: "bg-rose-400", emoji: "👩", note: "G4", speech: "Junta los labios y di conmigo: ma, ma, ma, mamá." },
+                    { name: "Pa-Pá", bg: "bg-blue-400", emoji: "👨", note: "F4", speech: "Ahora repite conmigo: pa, pa, pa, papá." },
+                    { name: "Sirena", bg: "bg-amber-400", emoji: "🚨", note: "A5", speech: "Sube y baja la voz como una sirena: uuu iii uuu iii." },
+                    { name: "Bostezo", bg: "bg-violet-400", emoji: "🥱", note: "D4", speech: "Abre muy grande la boca como un león con sueño: aaaaaah." }
+                ]
+            },
+            cuerpo: {
+                subtitle: "¡Toca y señala tu cuerpo!",
+                items: [
+                    { name: "Ojos", bg: "bg-sky-400", emoji: "👀", note: "C4", speech: "Ojos. Con los ojos puedo ver." },
+                    { name: "Nariz", bg: "bg-amber-400", emoji: "👃", note: "D4", speech: "Nariz. Con la nariz puedo oler." },
+                    { name: "Boca", bg: "bg-rose-400", emoji: "👄", note: "E4", speech: "Boca. Con la boca puedo sonreír y hablar." },
+                    { name: "Orejas", bg: "bg-orange-400", emoji: "👂", note: "F4", speech: "Orejas. Con las orejas puedo escuchar." },
+                    { name: "Manos", bg: "bg-emerald-400", emoji: "🙌", note: "G4", speech: "Manos. ¡Aplaude con tus manos!" },
+                    { name: "Pies", bg: "bg-purple-400", emoji: "🦶", note: "A4", speech: "Pies. Con los pies puedo caminar y saltar." }
+                ]
+            },
+            frutas: {
+                subtitle: "¡Descubre las frutas ricas!",
+                items: [
+                    { name: "Manzana", bg: "bg-red-500", emoji: "🍎", note: "C4", speech: "Manzana. Es roja y crujiente." },
+                    { name: "Plátano", bg: "bg-yellow-400", emoji: "🍌", note: "D4", speech: "Plátano. Es amarillo y dulce." },
+                    { name: "Fresa", bg: "bg-rose-400", emoji: "🍓", note: "E4", speech: "Fresa. ¡Qué rica fresa!" },
+                    { name: "Naranja", bg: "bg-orange-400", emoji: "🍊", note: "F4", speech: "Naranja. Tiene mucho jugo." },
+                    { name: "Sandía", bg: "bg-emerald-500", emoji: "🍉", note: "G4", speech: "Sandía. Verde por fuera y roja por dentro." },
+                    { name: "Uvas", bg: "bg-purple-500", emoji: "🍇", note: "A4", speech: "Uvas. Muchas bolitas moradas." }
+                ]
+            }
+        };
+
+        // Inicializar sintetizador de audio (Tone.js)
+        function initAudio() {
+            if (!synth && typeof Tone !== 'undefined') {
+                try {
+                    synth = new Tone.Synth({
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.05, decay: 0.2, sustain: 0.1, release: 0.6 }
+                    }).toDestination();
+                } catch (e) {
+                    console.warn("No se pudo iniciar Tone.js:", e);
+                }
+            }
+        }
+
+        // Reproducir nota musical alegre
+        function playNote(note = "C4") {
+            if (!soundEnabled) return;
+            try {
+                if (typeof Tone !== 'undefined' && Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                initAudio();
+                if (synth) {
+                    synth.triggerAttackRelease(note, "8n");
+                }
+            } catch (e) {
+                console.warn("Error al reproducir sonido:", e);
+            }
+        }
+
+        // Hablar en voz alta en español usando Web Speech API
+        function speak(text) {
+            if (!soundEnabled || !('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'es-MX';
+                utterance.rate = 0.85; // Más despacio y claro para bebés
+                utterance.pitch = 1.15; // Tono amigable
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                console.warn("Error de síntesis de voz:", e);
+            }
+        }
+
+        // Alternar sonido
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            btn.textContent = soundEnabled ? '🔊' : '🔇';
+            if (soundEnabled) playNote("C5");
+        }
+
+        // Mostrar confeti / estrellas donde el bebé toca
+        function spawnConfetti(x, y) {
+            const emojis = ['⭐', '✨', '🎈', '💖', '🌟', '🎉'];
+            for (let i = 0; i < 6; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti';
+                el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                const offsetX = (Math.random() - 0.5) * 100;
+                const offsetY = (Math.random() - 0.5) * 40;
+                el.style.left = `${x + offsetX}px`;
+                el.style.top = `${y + offsetY}px`;
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 1000);
+            }
+        }
+
+        // Mostrar menú principal
+        function showMenu() {
+            currentMode = null;
+            playMode = 'explore';
+            quizTarget = null;
+            document.getElementById('menu-screen').classList.remove('hidden');
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('btn-home').classList.add('hidden');
+            playNote("G4");
+            window.speechSynthesis.cancel();
+        }
+
+        // Cambiar entre modo Explorar y modo Reto (¿Dónde está?)
+        function setPlayMode(mode) {
+            playMode = mode;
+            const btnExplore = document.getElementById('btn-mode-explore');
+            const btnQuiz = document.getElementById('btn-mode-quiz');
+            const scoreBadge = document.getElementById('score-badge');
+            const repeatBtn = document.getElementById('btn-repeat-prompt');
+
+            if (mode === 'quiz') {
+                btnQuiz.className = "btn-baby bg-amber-500 border-4 border-white text-white font-bold py-2 px-5 rounded-full text-base sm:text-lg shadow-lg scale-105";
+                btnExplore.className = "btn-baby bg-white/80 border-4 border-sky-200 text-sky-600 font-bold py-2 px-5 rounded-full text-base sm:text-lg";
+                scoreBadge.classList.remove('hidden');
+                repeatBtn.classList.remove('hidden');
+                score = 0;
+                document.getElementById('score-count').textContent = score;
+                nextQuizQuestion();
+            } else {
+                btnExplore.className = "btn-baby bg-sky-500 border-4 border-white text-white font-bold py-2 px-5 rounded-full text-base sm:text-lg shadow-lg scale-105";
+                btnQuiz.className = "btn-baby bg-white/80 border-4 border-amber-200 text-amber-600 font-bold py-2 px-5 rounded-full text-base sm:text-lg";
+                scoreBadge.classList.add('hidden');
+                repeatBtn.classList.add('hidden');
+                quizTarget = null;
+                if (currentMode && gameData[currentMode]) {
+                    document.getElementById('game-subtitle').textContent = gameData[currentMode].subtitle;
+                    document.getElementById('game-word').textContent = currentMode.charAt(0).toUpperCase() + currentMode.slice(1);
+                }
+            }
+        }
+
+        // Elegir nueva pregunta aleatoria en modo ¿Dónde está?
+        function nextQuizQuestion() {
+            if (!currentMode || !gameData[currentMode]) return;
+            const items = gameData[currentMode].items;
+            let nextItem = items[Math.floor(Math.random() * items.length)];
+            // Evitar repetir la misma tarjeta dos veces seguidas
+            if (quizTarget && items.length > 1) {
+                while (nextItem.name === quizTarget.name) {
+                    nextItem = items[Math.floor(Math.random() * items.length)];
+                }
+            }
+            quizTarget = nextItem;
+            document.getElementById('game-subtitle').textContent = "¡Escucha y toca la tarjeta correcta!";
+            document.getElementById('game-word').textContent = `¿Dónde está: ${quizTarget.name}?`;
+            speak(`¿Dónde está ${quizTarget.name}?`);
+        }
+
+        // Repetir la pregunta actual
+        function repeatQuizPrompt() {
+            if (quizTarget) {
+                speak(`¿Dónde está ${quizTarget.name}?`);
+            }
+        }
+
+        // Iniciar un juego específico
+        function startGame(mode) {
+            currentMode = mode;
+            const data = gameData[mode];
+            if (!data) return;
+
+            document.getElementById('menu-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            document.getElementById('btn-home').classList.remove('hidden');
+
+            // Reiniciar a modo Explorar al entrar
+            setPlayMode('explore');
+
+            document.getElementById('game-subtitle').textContent = data.subtitle;
+            document.getElementById('game-word').textContent = mode.charAt(0).toUpperCase() + mode.slice(1);
+
+            const grid = document.getElementById('cards-grid');
+            grid.innerHTML = '';
+
+            data.items.forEach((item, index) => {
+                const card = document.createElement('button');
+                card.className = `btn-baby ${item.bg} border-4 border-white rounded-3xl p-6 sm:p-8 flex flex-col items-center justify-center gap-3 text-white shadow-lg animate-pop-in`;
+                card.style.animationDelay = `${index * 0.06}s`;
+
+                const visual = item.svg 
+                    ? item.svg 
+                    : item.bigText && item.subEmoji
+                        ? `<div class="flex flex-col items-center gap-1"><span class="text-5xl sm:text-6xl font-bold drop-shadow leading-none">${item.bigText}</span><span class="text-2xl sm:text-3xl tracking-tight">${item.subEmoji}</span></div>`
+                        : item.bigText
+                            ? `<div class="flex items-center justify-center gap-3"><span class="text-5xl sm:text-6xl font-bold drop-shadow">${item.bigText}</span><span class="text-5xl sm:text-6xl drop-shadow">${item.emoji}</span></div>`
+                            : `<span class="text-6xl sm:text-7xl drop-shadow">${item.emoji}</span>`;
+
+                card.innerHTML = `
+                    ${visual}
+                    <span class="text-2xl sm:text-3xl font-bold drop-shadow">${item.name}</span>
+                `;
+
+                // Evento táctil / clic
+                card.addEventListener('click', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX || (rect.left + rect.width / 2);
+                    const y = e.clientY || (rect.top + rect.height / 2);
+
+                    if (playMode === 'quiz' && quizTarget) {
+                        if (item.name === quizTarget.name) {
+                            score++;
+                            document.getElementById('score-count').textContent = score;
+                            document.getElementById('game-word').textContent = `¡Muy bien! ${item.name} 🎉`;
+                            playNote("C5");
+                            setTimeout(() => playNote("E5"), 120);
+                            setTimeout(() => playNote("G5"), 240);
+                            speak(`¡Excelente! Muy bien, encontraste ${item.name}.`);
+                            spawnConfetti(x, y);
+                            setTimeout(() => {
+                                if (playMode === 'quiz') nextQuizQuestion();
+                            }, 2200);
+                        } else {
+                            playNote("A3");
+                            speak(`Ese es ${item.name}. ¡Intenta otra vez! Buscamos ${quizTarget.name}.`);
+                        }
+                    } else {
+                        document.getElementById('game-word').textContent = item.name;
+                        playNote(item.note);
+                        speak(item.speech);
+                        spawnConfetti(x, y);
+                    }
+
+                    // Efecto rebote al tocar
+                    card.classList.remove('animate-pop-in');
+                    void card.offsetWidth; // Reflow
+                    card.classList.add('animate-pop-in');
+                });
+
+                grid.appendChild(card);
+            });
+
+            playNote("E4");
+            speak(data.subtitle);
+        }
+    </script>
+</body>
+</html>
